@@ -1,5 +1,4 @@
 import Home from "./modules/home";
-
 import WebSite from "./modules/userside_routes";
 
 import { createRouter, createWebHistory } from "vue-router";
