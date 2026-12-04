@@ -5,3 +5,4 @@ export default [
     component: () => import("@/views/CustomerModule/index.vue"),
   },
 ];
+//  sample
