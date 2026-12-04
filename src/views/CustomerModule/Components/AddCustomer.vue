@@ -47,7 +47,7 @@
     </v-card>
   </v-dialog>
 </template>
-<!-- sample -->
+
 
 <script>
 export default {

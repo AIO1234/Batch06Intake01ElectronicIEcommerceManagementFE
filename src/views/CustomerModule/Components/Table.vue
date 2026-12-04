@@ -6,7 +6,7 @@
     item-value="id"
     class="elevation-1"
   >
-  <!-- sample -->
+  
     <template #item.status="{ item }">
       <v-chip
         :color="item.status === 'Active' ? 'success' : 'grey'"

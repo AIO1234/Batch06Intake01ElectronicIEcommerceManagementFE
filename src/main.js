@@ -13,8 +13,10 @@ import "@/styles/settings.scss";
 import "@/assets/scss/sidebar.scss";
 import "@/assets/scss/admin.scss";
 import "@/assets/scss/home.scss";
+import "@/assets/scss/customers.scss";
 import "@/assets/scss/header.scss";
 import "@/assets/scss/global_styles.scss";
+
 
 
 
