@@ -6,35 +6,63 @@
         <v-data-table :items="items" :headers="headers" :loading="loading">
           <template
             v-for="header in headers"
-            :key="header.value"
             v-slot:[`item.${header.value}`]="props"
           >
-            <div v-if="header.value === 'sku'" class="font-weight-bold text-primary">
+            <div
+              v-if="header.value === 'sku'"
+              :key="`sku-${header.value}`"
+              class="font-weight-bold text-primary"
+            >
               {{ props.item.sku }}
             </div>
 
-            <div v-if="header.value === 'product_name'" class="font-weight-medium">
+            <div
+              v-if="header.value === 'product_name'"
+              :key="`product-${header.value}`"
+              class="font-weight-medium"
+            >
               {{ props.item.product_name }}
             </div>
 
-            <div v-if="header.value === 'category'">
+            <div
+              v-if="header.value === 'category'"
+              :key="`category-${header.value}`"
+            >
               {{ props.item.category }}
             </div>
 
-            <div v-if="header.value === 'quantity'">
-              <span class="font-weight-bold">{{ props.item.quantity }}</span> Units
+            <div
+              v-if="header.value === 'quantity'"
+              :key="`quantity-${header.value}`"
+            >
+              <span class="font-weight-bold">{{ props.item.quantity }}</span>
+              Units
             </div>
 
-            <div v-if="header.value === 'unit_price'">
-              Rs. {{ Number(props.item.unit_price).toLocaleString("en-LK", { minimumFractionDigits: 2 }) }}
+            <div
+              v-if="header.value === 'unit_price'"
+              :key="`price-${header.value}`"
+            >
+              Rs.
+              {{
+                Number(props.item.unit_price).toLocaleString("en-LK", {
+                  minimumFractionDigits: 2,
+                })
+              }}
             </div>
 
-            <div v-if="header.value === 'location'">
+            <div
+              v-if="header.value === 'location'"
+              :key="`location-${header.value}`"
+            >
               <span v-if="props.item.location">{{ props.item.location }}</span>
               <span v-else class="text-grey font-italic">Not Specified</span>
             </div>
 
-            <div v-if="header.value === 'status'">
+            <div
+              v-if="header.value === 'status'"
+              :key="`status-${header.value}`"
+            >
               <v-chip
                 size="small"
                 :color="getStatusColor(props.item)"
@@ -45,7 +73,11 @@
               </v-chip>
             </div>
 
-            <div v-if="header.value === 'action'" class="d-flex align-center ga-2 py-2">
+            <div
+              v-if="header.value === 'action'"
+              :key="`action-${header.value}`"
+              class="d-flex align-center ga-2 py-2"
+            >
               <v-btn
                 size="small"
                 style="text-transform: capitalize"
@@ -81,9 +113,16 @@
     <!-- View Inventory Card Popup Dialog -->
     <v-dialog v-model="showViewDialog" max-width="520px">
       <v-card class="form rounded-lg" elevation="6">
-        <v-card-title class="d-flex justify-space-between align-center pa-5 bg-grey-lighten-4">
+        <v-card-title
+          class="d-flex justify-space-between align-center pa-5 bg-grey-lighten-4"
+        >
           <span class="header text-h6">Inventory Item Details</span>
-          <v-btn icon variant="text" @click="showViewDialog = false" class="icon_btn">
+          <v-btn
+            icon
+            variant="text"
+            @click="showViewDialog = false"
+            class="icon_btn"
+          >
             <v-icon color="primary">mdi-close</v-icon>
           </v-btn>
         </v-card-title>
@@ -92,17 +131,25 @@
           <v-row dense>
             <v-col cols="6" class="mb-3">
               <div class="text-caption text-grey-darken-1">SKU Code</div>
-              <div class="font-weight-bold text-body-1 text-primary">{{ selectedItem.sku }}</div>
+              <div class="font-weight-bold text-body-1 text-primary">
+                {{ selectedItem.sku }}
+              </div>
             </v-col>
             <v-col cols="6" class="mb-3">
               <div class="text-caption text-grey-darken-1">Status</div>
-              <v-chip size="small" :color="getStatusColor(selectedItem)" variant="flat">
+              <v-chip
+                size="small"
+                :color="getStatusColor(selectedItem)"
+                variant="flat"
+              >
                 {{ getStatusText(selectedItem) }}
               </v-chip>
             </v-col>
             <v-col cols="12" class="mb-3">
               <div class="text-caption text-grey-darken-1">Product Name</div>
-              <div class="font-weight-bold text-body-1">{{ selectedItem.product_name }}</div>
+              <div class="font-weight-bold text-body-1">
+                {{ selectedItem.product_name }}
+              </div>
             </v-col>
             <v-col cols="6" class="mb-3">
               <div class="text-caption text-grey-darken-1">Category</div>
@@ -111,23 +158,36 @@
             <v-col cols="6" class="mb-3">
               <div class="text-caption text-grey-darken-1">Unit Price</div>
               <div class="font-weight-bold">
-                Rs. {{ Number(selectedItem.unit_price || 0).toLocaleString("en-LK", { minimumFractionDigits: 2 }) }}
+                Rs.
+                {{
+                  Number(selectedItem.unit_price || 0).toLocaleString("en-LK", {
+                    minimumFractionDigits: 2,
+                  })
+                }}
               </div>
             </v-col>
             <v-col cols="6" class="mb-3">
               <div class="text-caption text-grey-darken-1">Stock Quantity</div>
-              <div class="font-weight-bold">{{ selectedItem.quantity }} Units</div>
+              <div class="font-weight-bold">
+                {{ selectedItem.quantity }} Units
+              </div>
             </v-col>
             <v-col cols="6" class="mb-3">
-              <div class="text-caption text-grey-darken-1">Reorder Level (Optional)</div>
+              <div class="text-caption text-grey-darken-1">
+                Reorder Level (Optional)
+              </div>
               <div>{{ selectedItem.reorder_level || "10" }} Units</div>
             </v-col>
             <v-col cols="12" class="mb-3">
-              <div class="text-caption text-grey-darken-1">Warehouse / Rack Location (Optional)</div>
+              <div class="text-caption text-grey-darken-1">
+                Warehouse / Rack Location (Optional)
+              </div>
               <div>{{ selectedItem.location || "Not Specified" }}</div>
             </v-col>
             <v-col cols="12">
-              <div class="text-caption text-grey-darken-1">Remarks / Notes (Optional)</div>
+              <div class="text-caption text-grey-darken-1">
+                Remarks / Notes (Optional)
+              </div>
               <div>{{ selectedItem.remarks || "No additional remarks" }}</div>
             </v-col>
           </v-row>
@@ -144,11 +204,15 @@
     <!-- Edit Inventory Card Popup Dialog -->
     <v-dialog v-model="showEditForm" max-width="620px" persistent>
       <v-card class="form rounded-lg" elevation="6">
-        <v-card-title class="d-flex justify-space-between align-center pa-5 bg-grey-lighten-4">
+        <v-card-title
+          class="d-flex justify-space-between align-center pa-5 bg-grey-lighten-4"
+        >
           <div>
             <span class="header text-h6">Edit Inventory</span>
             <div class="text-caption text-grey-darken-1 font-weight-regular">
-              Fields marked with <span class="text-red font-weight-bold">*</span> are required. Other fields are not mandatory.
+              Fields marked with
+              <span class="text-red font-weight-bold">*</span> are required.
+              Other fields are not mandatory.
             </div>
           </div>
           <v-btn icon variant="text" @click="closeEditForm" class="icon_btn">
@@ -171,7 +235,12 @@
       <v-card class="form rounded-lg pa-2" elevation="6">
         <v-card-title class="d-flex justify-space-between align-center">
           <span class="header text-h6 text-red">Delete Inventory Item</span>
-          <v-btn icon variant="text" @click="showDeleteDialog = false" class="icon_btn">
+          <v-btn
+            icon
+            variant="text"
+            @click="showDeleteDialog = false"
+            class="icon_btn"
+          >
             <v-icon color="grey-darken-1">mdi-close</v-icon>
           </v-btn>
         </v-card-title>
@@ -244,7 +313,7 @@ export default {
         {
           id: 2,
           sku: "SKU-MON-002",
-          product_name: "Samsung 27\" Odyssey G5 Curved Monitor",
+          product_name: 'Samsung 27" Odyssey G5 Curved Monitor',
           category: "Monitors & Displays",
           quantity: 4,
           unit_price: 98500,
