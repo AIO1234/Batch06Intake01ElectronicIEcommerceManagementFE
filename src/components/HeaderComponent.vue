@@ -23,6 +23,13 @@
           ></v-list-item>
 
           <v-list-item
+            prepend-icon="mdi-account-group"
+            title="category"
+            value="category"
+            @click="$router.push('/category')"
+          ></v-list-item>
+
+          <v-list-item
             prepend-icon="mdi-badge-account"
             title="Employees"
             value="Employees"
