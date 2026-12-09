@@ -2,6 +2,7 @@
   <div class="category-module">
     <HorizantalBar />
     <mobilebar />
+    
 
     <div class="category-content pa-4">
       <v-row class="align-center mb-4">
@@ -28,7 +29,7 @@
         </v-col>
       </v-row>
 
-      <CategoryTable
+      <category
         :category="filteredCategory"
         :loading="loading"
         @edit="openEditDialog"
@@ -53,15 +54,16 @@
 <script>
 import HorizantalBar from "@/components/HorizantalBar.vue";
 import mobilebar from "@/components/SideBar.vue";
-import CategoryTable from "./catTable.vue";
+import category from "./catTable.vue";
 import addCategory from "./addCat.vue";
 import updateCategory from "./updateCat.vue";
+
 
 export default {
   components: {
     HorizantalBar,
     mobilebar,
-    CategoryTable,
+    category,
     addCategory,
     updateCategory,
   },

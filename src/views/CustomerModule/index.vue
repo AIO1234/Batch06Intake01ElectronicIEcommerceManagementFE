@@ -2,6 +2,8 @@
   <div class="customer-module">
     <HorizantalBar />
     <mobilebar />
+    
+    
 
     <div class="customer-content pa-4">
       <v-row class="align-center mb-4">
