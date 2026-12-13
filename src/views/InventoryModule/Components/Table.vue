@@ -3,86 +3,87 @@
     <v-container>
       <div class="mt-4"></div>
       <v-card class="pa-5 rounded-lg" elevation="3">
-        <v-data-table :items="items" :headers="headers" :loading="loading">
-          <template
-            v-for="header in headers"
-            v-slot:[`item.${header.value}`]="props"
-          >
-            <div
-              v-if="header.value === 'sku'"
-              :key="`sku-${header.value}`"
-              class="font-weight-bold text-primary"
-            >
-              {{ props.item.sku }}
-            </div>
+        <!-- Search & Stock Status Filter -->
+        <v-row class="mb-3" align="center">
+          <v-col cols="12" sm="6" md="4">
+            <v-text-field
+              v-model="search"
+              label="Search by SKU or Product Name"
+              prepend-inner-icon="mdi-magnify"
+              variant="outlined"
+              density="compact"
+              clearable
+              hide-details
+            />
+          </v-col>
+          <v-col cols="12" sm="6" md="3">
+            <v-select
+              v-model="statusFilter"
+              label="Stock Status"
+              :items="['ALL', 'In Stock', 'Low Stock', 'Out of Stock']"
+              variant="outlined"
+              density="compact"
+              hide-details
+            />
+          </v-col>
+        </v-row>
 
-            <div
-              v-if="header.value === 'product_name'"
-              :key="`product-${header.value}`"
-              class="font-weight-medium"
-            >
-              {{ props.item.product_name }}
+        <!-- Inventory Data Table -->
+        <v-data-table
+          :items="filteredItems"
+          :headers="headers"
+          :loading="loading"
+          item-value="id"
+        >
+          <template #[`item.sku`]="{ item }">
+            <div class="font-weight-bold text-primary">
+              {{ item.sku }}
             </div>
+          </template>
 
-            <div
-              v-if="header.value === 'category'"
-              :key="`category-${header.value}`"
-            >
-              {{ props.item.category }}
+          <template #[`item.product_name`]="{ item }">
+            <div class="font-weight-medium">
+              {{ item.product_name }}
             </div>
+          </template>
 
-            <div
-              v-if="header.value === 'quantity'"
-              :key="`quantity-${header.value}`"
-            >
-              <span class="font-weight-bold">{{ props.item.quantity }}</span>
-              Units
-            </div>
+          <template #[`item.quantity`]="{ item }">
+            <span class="font-weight-bold">{{ item.quantity }}</span>
+            {{ item.unit || "Units" }}
+          </template>
 
-            <div
-              v-if="header.value === 'unit_price'"
-              :key="`price-${header.value}`"
-            >
-              Rs.
-              {{
-                Number(props.item.unit_price).toLocaleString("en-LK", {
-                  minimumFractionDigits: 2,
-                })
-              }}
-            </div>
+          <template #[`item.unit_price`]="{ item }">
+            Rs.
+            {{
+              Number(item.unit_price || 0).toLocaleString("en-LK", {
+                minimumFractionDigits: 2,
+              })
+            }}
+          </template>
 
-            <div
-              v-if="header.value === 'location'"
-              :key="`location-${header.value}`"
-            >
-              <span v-if="props.item.location">{{ props.item.location }}</span>
-              <span v-else class="text-grey font-italic">Not Specified</span>
-            </div>
+          <template #[`item.location`]="{ item }">
+            <span v-if="item.location">{{ item.location }}</span>
+            <span v-else class="text-grey font-italic">Not Specified</span>
+          </template>
 
-            <div
-              v-if="header.value === 'status'"
-              :key="`status-${header.value}`"
+          <template #[`item.status`]="{ item }">
+            <v-chip
+              size="small"
+              :color="getStatusColor(item)"
+              variant="flat"
+              class="font-weight-bold"
             >
-              <v-chip
-                size="small"
-                :color="getStatusColor(props.item)"
-                variant="flat"
-                class="font-weight-bold"
-              >
-                {{ getStatusText(props.item) }}
-              </v-chip>
-            </div>
+              {{ getStatusText(item) }}
+            </v-chip>
+          </template>
 
-            <div
-              v-if="header.value === 'action'"
-              :key="`action-${header.value}`"
-              class="d-flex align-center ga-2 py-2"
-            >
+          <template #[`item.action`]="{ item }">
+            <div class="d-flex align-center ga-2 py-2 flex-wrap">
               <v-btn
                 size="small"
                 style="text-transform: capitalize"
                 color="info"
-                @click="openViewDialog(props.item)"
+                @click="openViewDialog(item)"
               >
                 View
               </v-btn>
@@ -90,8 +91,17 @@
               <v-btn
                 size="small"
                 style="text-transform: capitalize"
+                color="warning"
+                @click="$emit('adjust-stock', item)"
+              >
+                Adjust
+              </v-btn>
+
+              <v-btn
+                size="small"
+                style="text-transform: capitalize"
                 color="success"
-                @click="openEditForm(props.item)"
+                @click="openEditForm(item)"
               >
                 Edit
               </v-btn>
@@ -100,7 +110,7 @@
                 size="small"
                 style="text-transform: capitalize"
                 color="red"
-                @click="openDeleteDialog(props.item)"
+                @click="openDeleteDialog(item)"
               >
                 Delete
               </v-btn>
@@ -110,7 +120,7 @@
       </v-card>
     </v-container>
 
-    <!-- View Inventory Card Popup Dialog -->
+    <!-- View Inventory Item Details Dialog -->
     <v-dialog v-model="showViewDialog" max-width="520px">
       <v-card class="form rounded-lg" elevation="6">
         <v-card-title
@@ -126,7 +136,7 @@
             <v-icon color="primary">mdi-close</v-icon>
           </v-btn>
         </v-card-title>
-        <v-divider></v-divider>
+        <v-divider />
         <v-card-text class="pa-5">
           <v-row dense>
             <v-col cols="6" class="mb-3">
@@ -169,30 +179,35 @@
             <v-col cols="6" class="mb-3">
               <div class="text-caption text-grey-darken-1">Stock Quantity</div>
               <div class="font-weight-bold">
-                {{ selectedItem.quantity }} Units
+                {{ selectedItem.quantity }} {{ selectedItem.unit || "Units" }}
               </div>
             </v-col>
             <v-col cols="6" class="mb-3">
-              <div class="text-caption text-grey-darken-1">
-                Reorder Level (Optional)
+              <div class="text-caption text-grey-darken-1">Reorder Level</div>
+              <div>
+                {{
+                  selectedItem.reorder_level !== undefined &&
+                  selectedItem.reorder_level !== null
+                    ? selectedItem.reorder_level
+                    : 5
+                }}
+
+                {{ selectedItem.unit || "Units" }}
               </div>
-              <div>{{ selectedItem.reorder_level || "10" }} Units</div>
             </v-col>
             <v-col cols="12" class="mb-3">
               <div class="text-caption text-grey-darken-1">
-                Warehouse / Rack Location (Optional)
+                Warehouse / Rack Location
               </div>
               <div>{{ selectedItem.location || "Not Specified" }}</div>
             </v-col>
             <v-col cols="12">
-              <div class="text-caption text-grey-darken-1">
-                Remarks / Notes (Optional)
-              </div>
+              <div class="text-caption text-grey-darken-1">Remarks / Notes</div>
               <div>{{ selectedItem.remarks || "No additional remarks" }}</div>
             </v-col>
           </v-row>
         </v-card-text>
-        <v-divider></v-divider>
+        <v-divider />
         <v-card-actions class="pa-4 justify-end">
           <v-btn color="primary" variant="flat" @click="showViewDialog = false">
             Close
@@ -201,7 +216,7 @@
       </v-card>
     </v-dialog>
 
-    <!-- Edit Inventory Card Popup Dialog -->
+    <!-- Edit Inventory Dialog -->
     <v-dialog v-model="showEditForm" max-width="620px" persistent>
       <v-card class="form rounded-lg" elevation="6">
         <v-card-title
@@ -212,14 +227,13 @@
             <div class="text-caption text-grey-darken-1 font-weight-regular">
               Fields marked with
               <span class="text-red font-weight-bold">*</span> are required.
-              Other fields are not mandatory.
             </div>
           </div>
           <v-btn icon variant="text" @click="closeEditForm" class="icon_btn">
             <v-icon color="primary">mdi-close</v-icon>
           </v-btn>
         </v-card-title>
-        <v-divider></v-divider>
+        <v-divider />
         <v-card-text class="pt-4">
           <UpdateInventory
             :selectedItem="selectedItem"
@@ -230,7 +244,7 @@
       </v-card>
     </v-dialog>
 
-    <!-- Delete Confirmation Popup Dialog (Inside Table.vue as Tutor Instructed) -->
+    <!-- Delete Confirmation Dialog -->
     <v-dialog v-model="showDeleteDialog" max-width="440px" persistent>
       <v-card class="form rounded-lg pa-2" elevation="6">
         <v-card-title class="d-flex justify-space-between align-center">
@@ -238,6 +252,7 @@
           <v-btn
             icon
             variant="text"
+            :disabled="deleting"
             @click="showDeleteDialog = false"
             class="icon_btn"
           >
@@ -247,13 +262,15 @@
         <v-card-text class="pt-2 pb-4 text-body-1">
           Are you sure you want to delete
           <strong>{{ selectedItem.product_name }}</strong>
-          (SKU: <strong>{{ selectedItem.sku }}</strong>) from inventory?
+          (SKU: <strong>{{ selectedItem.sku }}</strong
+          >) from inventory?
         </v-card-text>
         <v-card-actions class="justify-end ga-2 px-4 pb-4">
           <v-btn
             variant="outlined"
             color="grey-darken-1"
             style="text-transform: capitalize"
+            :disabled="deleting"
             @click="showDeleteDialog = false"
           >
             Cancel
@@ -262,7 +279,8 @@
             variant="flat"
             color="red"
             style="text-transform: capitalize"
-            @click="confirmDeleteInventory()"
+            :loading="deleting"
+            @click="confirmDeleteInventory"
           >
             Delete
           </v-btn>
@@ -272,148 +290,130 @@
   </div>
 </template>
 
-<script>
+<script setup>
+import { ref, computed } from "vue";
+import api from "@/services/api";
 import UpdateInventory from "@/views/InventoryModule/Components/UpdateInventory.vue";
 
-export default {
-  name: "InventoryTable",
-  components: {
-    UpdateInventory,
+// Parent (InventoryModuleIndex.vue)-இலிருந்து வரும் தரவுகள்
+const props = defineProps({
+  items: {
+    type: Array,
+    default: () => [],
   },
-
-  data() {
-    return {
-      loading: false,
-      showViewDialog: false,
-      showEditForm: false,
-      showDeleteDialog: false,
-      selectedItem: {},
-      headers: [
-        { title: "SKU Code", value: "sku" },
-        { title: "Product Name", value: "product_name" },
-        { title: "Category", value: "category" },
-        { title: "Quantity", value: "quantity" },
-        { title: "Unit Price", value: "unit_price" },
-        { title: "Location (Optional)", value: "location" },
-        { title: "Status", value: "status" },
-        { title: "Action", value: "action" },
-      ],
-      items: [
-        {
-          id: 1,
-          sku: "SKU-LAP-001",
-          product_name: "ASUS ROG Strix G16 Gaming Laptop",
-          category: "Laptops & Computers",
-          quantity: 18,
-          unit_price: 425000,
-          reorder_level: 5,
-          location: "Rack A-01 (Colombo Main)",
-          remarks: "Fast-moving gaming laptop batch",
-        },
-        {
-          id: 2,
-          sku: "SKU-MON-002",
-          product_name: 'Samsung 27" Odyssey G5 Curved Monitor',
-          category: "Monitors & Displays",
-          quantity: 4,
-          unit_price: 98500,
-          reorder_level: 8,
-          location: "Rack B-04",
-          remarks: "Low stock - reorder scheduled",
-        },
-        {
-          id: 3,
-          sku: "SKU-ACC-003",
-          product_name: "Logitech MX Master 3S Wireless Mouse",
-          category: "Computer Accessories",
-          quantity: 35,
-          unit_price: 34500,
-          reorder_level: 10,
-          location: "Rack C-02",
-          remarks: "",
-        },
-        {
-          id: 4,
-          sku: "SKU-AUD-004",
-          product_name: "Sony WH-1000XM5 Noise Canceling Headphones",
-          category: "Audio & Headphones",
-          quantity: 0,
-          unit_price: 118000,
-          reorder_level: 5,
-          location: "",
-          remarks: "Awaiting next shipment",
-        },
-      ],
-    };
+  loading: {
+    type: Boolean,
+    default: false,
   },
+});
 
-  async created() {
-    await this.getInventory();
-  },
+// Parent-க்கு அனுப்பப்படும் நிகழ்வுகள்
+const emit = defineEmits(["adjust-stock", "refresh", "notify"]);
 
-  methods: {
-    async getInventory() {
-      // Sample data loaded for frontend demonstration before backend API connection
-      this.loading = false;
-    },
+const search = ref("");
+const statusFilter = ref("ALL");
+const deleting = ref(false);
+const showViewDialog = ref(false);
+const showEditForm = ref(false);
+const showDeleteDialog = ref(false);
+const selectedItem = ref({});
 
-    getStatusText(item) {
-      const qty = Number(item.quantity || 0);
-      const reorder = Number(item.reorder_level || 5);
-      if (qty <= 0) return "Out of Stock";
-      if (qty <= reorder) return "Low Stock";
-      return "In Stock";
-    },
+const headers = [
+  { title: "SKU Code", value: "sku" },
+  { title: "Product Name", value: "product_name" },
+  { title: "Category", value: "category" },
+  { title: "Quantity", value: "quantity" },
+  { title: "Unit Price", value: "unit_price" },
+  { title: "Location", value: "location" },
+  { title: "Status", value: "status" },
+  { title: "Action", value: "action", sortable: false },
+];
 
-    getStatusColor(item) {
-      const qty = Number(item.quantity || 0);
-      const reorder = Number(item.reorder_level || 5);
-      if (qty <= 0) return "red";
-      if (qty <= reorder) return "orange-darken-2";
-      return "green-darken-1";
-    },
+// இருப்பு அளவின் அடிப்படையில் Status எழுத்து
+function getStatusText(item) {
+  const qty = Number(item?.quantity ?? 0);
+  const reorder = Number(item?.reorder_level ?? 5);
 
-    addInventoryItem(newItem) {
-      const nextId = this.items.length
-        ? Math.max(...this.items.map((i) => i.id)) + 1
-        : 1;
-      this.items.unshift({
-        id: nextId,
-        ...newItem,
-      });
-    },
+  if (qty <= 0) return "Out of Stock";
+  if (qty <= reorder) return "Low Stock";
+  return "In Stock";
+}
 
-    openViewDialog(item) {
-      this.selectedItem = { ...item };
-      this.showViewDialog = true;
-    },
+// Status-க்கு ஏற்ப Chip நிறம்
+function getStatusColor(item) {
+  const qty = Number(item?.quantity ?? 0);
+  const reorder = Number(item?.reorder_level ?? 5);
 
-    openEditForm(item) {
-      this.selectedItem = { ...item };
-      this.showEditForm = true;
-    },
+  if (qty <= 0) return "red";
+  if (qty <= reorder) return "orange-darken-2";
+  return "green-darken-1";
+}
 
-    closeEditForm() {
-      this.showEditForm = false;
-    },
+// Search மற்றும் Status Filter படி வடிகட்டப்பட்ட பட்டியல்
+const filteredItems = computed(() => {
+  const term = (search.value || "").toLowerCase().trim();
 
-    handleUpdateInventory(updatedItem) {
-      const index = this.items.findIndex((i) => i.id === updatedItem.id);
-      if (index !== -1) {
-        this.items.splice(index, 1, { ...updatedItem });
-      }
-      this.showEditForm = false;
-    },
+  return props.items.filter((item) => {
+    const matchesSearch =
+      !term ||
+      item.sku?.toLowerCase().includes(term) ||
+      item.product_name?.toLowerCase().includes(term);
 
-    openDeleteDialog(item) {
-      this.selectedItem = { ...item };
-      this.showDeleteDialog = true;
-    },
+    const matchesStatus =
+      statusFilter.value === "ALL" ||
+      getStatusText(item) === statusFilter.value;
 
-    confirmDeleteInventory() {
-      this.items = this.items.filter((i) => i.id !== this.selectedItem.id);
-      this.showDeleteDialog = false;
-    },
-  },
-};
+    return matchesSearch && matchesStatus;
+  });
+});
+
+function openViewDialog(item) {
+  selectedItem.value = { ...item };
+  showViewDialog.value = true;
+}
+
+function openEditForm(item) {
+  selectedItem.value = { ...item };
+  showEditForm.value = true;
+}
+
+function closeEditForm() {
+  showEditForm.value = false;
+}
+
+async function handleUpdateInventory() {
+  showEditForm.value = false;
+  emit("refresh");
+  emit("notify", {
+    message: "Inventory item updated successfully!",
+    color: "success",
+  });
+}
+
+function openDeleteDialog(item) {
+  selectedItem.value = { ...item };
+  showDeleteDialog.value = true;
+}
+
+// Backend API மூலம் status மாற்றி பட்டியலைப் புதுப்பித்தல்
+async function confirmDeleteInventory() {
+  if (!selectedItem.value?.id) return;
+
+  deleting.value = true;
+  try {
+    await api.patch(`/products/${selectedItem.value.id}/toggle-status`);
+    showDeleteDialog.value = false;
+    emit("refresh");
+    emit("notify", {
+      message: "Inventory item deactivated successfully.",
+      color: "success",
+    });
+  } catch (error) {
+    const msg =
+      error.response?.data?.message || "Failed to update inventory item.";
+    emit("notify", { message: msg, color: "error" });
+  } finally {
+    deleting.value = false;
+  }
+}
 </script>
