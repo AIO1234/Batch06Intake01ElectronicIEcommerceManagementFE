@@ -5,7 +5,12 @@
       <!-- Receipt Brand Header -->
       <div class="receipt-brand-header">
         <div>
-          <img :src="logoLight" alt="CARTEL" class="receipt-logo" />
+          <img
+            :src="logoLight"
+            alt="CARTEL"
+            class="receipt-logo"
+            style="height: 34px; max-width: 170px; width: auto; object-fit: contain; display: block;"
+          />
           <div class="text-caption text-grey-darken-1 mt-1">
             Official Payment Confirmation &amp; Customer Receipt
           </div>
@@ -180,7 +185,7 @@ export default {
               body { font-family: 'Segoe UI', Arial, sans-serif; padding: 28px; color: #1e293b; }
               .receipt-paper { border: 1px solid #cbd5e1; border-radius: 10px; padding: 24px; max-width: 640px; margin: 0 auto; }
               .receipt-brand-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1d63dc; padding-bottom: 12px; margin-bottom: 16px; }
-              .receipt-logo { height: 34px; }
+              .receipt-logo { height: 34px; max-width: 170px; width: auto; object-fit: contain; display: block; }
               .receipt-summary-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; margin-top: 16px; }
             </style>
           </head>
@@ -196,3 +201,49 @@ export default {
   },
 };
 </script>
+
+<style lang="scss" scoped>
+.receipt-paper {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 20px 22px;
+  color: #1e293b;
+}
+
+.receipt-brand-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 2px solid #1d63dc;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+}
+
+.receipt-logo {
+  height: 34px;
+  max-width: 170px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.receipt-stamp {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.receipt-summary-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-top: 14px;
+}
+</style>
