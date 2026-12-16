@@ -1,4 +1,5 @@
 import { reactive } from "vue";
+import { enablePersistence } from "./persistence";
 
 // Reactive store for Staff / Employee Management (/admin/users)
 // Note: Hidden System Maintenance Admin accounts are managed exclusively by authService
@@ -108,3 +109,5 @@ export function deleteEmployee(id) {
     employeeStore.employees.splice(idx, 1);
   }
 }
+
+enablePersistence("cartel_store_employees", employeeStore);

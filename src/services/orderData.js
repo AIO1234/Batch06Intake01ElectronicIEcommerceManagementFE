@@ -1,4 +1,5 @@
 import { reactive } from "vue";
+import { enablePersistence } from "./persistence";
 
 // Shared reactive store for Customer Orders & Fulfillment (SRS FR-05)
 // Supports order creation, staff fulfillment workflow, dispatch tracking, and delivery confirmation
@@ -166,3 +167,5 @@ export function deleteCustomerOrder(id) {
     orderStore.orders.splice(idx, 1);
   }
 }
+
+enablePersistence("cartel_store_orders", orderStore);

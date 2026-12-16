@@ -1,6 +1,7 @@
 <template>
   <!-- Main Admin Layout: Displays the left CARTEL Sidebar, top Horizontal Header Bar, and dynamic Router View -->
-  <v-app>
+  <!-- Note: Root <v-app> is mounted in App.vue; avoiding nested <v-app> prevents Vuetify drawer/dialog z-index bugs -->
+  <div class="cartel-layout-root">
     <!-- Full-screen Maintenance Lock Overlay for non-maintenance users -->
     <MaintenanceOverlay v-if="isBlockedByMaintenance" />
 
@@ -39,7 +40,7 @@
         </div>
       </div>
     </v-main>
-  </v-app>
+  </div>
 </template>
 
 <script>

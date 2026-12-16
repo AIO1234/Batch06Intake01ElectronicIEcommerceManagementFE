@@ -1,4 +1,5 @@
 import { reactive } from "vue";
+import { enablePersistence } from "./persistence";
 
 // Shared reactive store for Categories, Subcategories, and Products/SKUs (SRS FR-03 & FR-04)
 export const catalogStore = reactive({
@@ -272,3 +273,5 @@ export function deleteProduct(id) {
     catalogStore.products.splice(idx, 1);
   }
 }
+
+enablePersistence("cartel_store_catalog", catalogStore);

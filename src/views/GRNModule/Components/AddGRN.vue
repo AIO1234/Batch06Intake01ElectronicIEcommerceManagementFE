@@ -194,6 +194,7 @@
 
 <script>
 import { inventoryState } from "@/services/inventoryData";
+import { supplierStore } from "@/services/supplierData";
 
 export default {
   name: "AddGRN",
@@ -219,8 +220,22 @@ export default {
   },
 
   computed: {
+    // Combine legacy inventory POs with live GRN-ready POs approved in the Purchase Order module
     purchaseOrders() {
-      return inventoryState.purchaseOrders;
+      const livePOs = supplierStore.purchaseOrders
+        .filter((po) => po.availableForInventory && po.status !== "Cancelled")
+        .flatMap((po) =>
+          (po.items || []).map((item, idx) => ({
+            po_id:
+              po.items.length > 1 ? `${po.poNumber} (${item.sku})` : po.poNumber,
+            supplier_name: po.supplierName,
+            sku: item.sku,
+            product_name: item.productName,
+            ordered_qty: Number(item.quantity || 0),
+            _key: `${po.poNumber}-${idx}`,
+          }))
+        );
+      return [...livePOs, ...inventoryState.purchaseOrders];
     },
 
     // Calculate accepted quantity separately from rejected quantity (FR-09.7)

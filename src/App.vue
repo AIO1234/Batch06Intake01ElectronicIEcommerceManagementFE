@@ -1,11 +1,11 @@
 <template>
   <v-app>
-    <v-main>
-      <router-view />
-    </v-main>
+    <router-view />
   </v-app>
 </template>
 
-<script setup>
-  //
+<script>
+export default {
+  name: "App",
+};
 </script>

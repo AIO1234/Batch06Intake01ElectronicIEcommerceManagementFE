@@ -2,6 +2,7 @@
 // Uses Vue 3 built-in reactive() so zero extra npm dependencies are required.
 // Ready to connect directly to Laravel REST API endpoints (/api/inventory, /api/grns, /api/stock-movements).
 import { reactive } from "vue";
+import { enablePersistence } from "./persistence";
 
 export const inventoryState = reactive({
   // 1. Live Inventory & SKU Stock Levels (FR-06.1, FR-06.6, FR-06.7)
@@ -270,3 +271,5 @@ export function postGRNToStock(grnId) {
     message: `${grn.grn_no} approved! Added +${accepted} unit(s) to ${grn.sku}.`,
   };
 }
+
+enablePersistence("cartel_store_inventory", inventoryState);

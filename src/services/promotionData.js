@@ -1,4 +1,5 @@
 import { reactive } from "vue";
+import { enablePersistence } from "./persistence";
 
 // Reactive store for Promotions & Discount Management (SRS FR-11)
 export const promotionStore = reactive({
@@ -96,3 +97,5 @@ export function deletePromotion(id) {
     promotionStore.promotions.splice(idx, 1);
   }
 }
+
+enablePersistence("cartel_store_promotions", promotionStore);

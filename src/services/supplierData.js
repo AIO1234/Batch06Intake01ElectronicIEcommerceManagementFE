@@ -1,4 +1,5 @@
 import { reactive } from "vue";
+import { enablePersistence } from "./persistence";
 
 // Shared reactive store for Supplier and Purchase Order Management (FR-07 & FR-08)
 // Allows Purchase Orders to stay synced with Suppliers and remain available to the Inventory/GRN team
@@ -244,3 +245,5 @@ export function deletePurchaseOrder(id) {
     supplierStore.purchaseOrders.splice(idx, 1);
   }
 }
+
+enablePersistence("cartel_store_suppliers", supplierStore);

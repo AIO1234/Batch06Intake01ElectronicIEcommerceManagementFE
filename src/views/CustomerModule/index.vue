@@ -1,32 +1,100 @@
 <template>
-  <div class="customer-module">
-    <HorizantalBar />
-    <mobilebar />
+  <!-- Customer Management Module (Renders cleanly inside DefaultLayout without duplicate Sidebar/Header) -->
+  <v-container fluid class="pa-2 pa-md-4">
+    <!-- KPI Summary Row -->
+    <v-row class="mb-4" dense>
+      <v-col cols="12" sm="4">
+        <v-card elevation="0" rounded="lg" class="border pa-4">
+          <div class="d-flex align-center justify-space-between">
+            <div>
+              <div class="text-caption text-medium-emphasis font-weight-medium">Total Customers</div>
+              <div class="text-h5 font-weight-bold mt-1">{{ customers.length }}</div>
+            </div>
+            <v-avatar color="primary" variant="tonal" size="44" rounded="lg">
+              <v-icon icon="mdi-account-group-outline" />
+            </v-avatar>
+          </div>
+        </v-card>
+      </v-col>
 
-    <div class="customer-content pa-4">
-      <v-row class="align-center mb-4">
-        <v-col cols="12" sm="6">
-          <h1 class="text-h5 font-weight-bold">Customers</h1>
-        </v-col>
-        <v-col cols="12" sm="6" class="d-flex justify-sm-end ga-2">
-          <v-text-field
-            v-model="search"
-            label="Search customers"
-            prepend-inner-icon="mdi-magnify"
-            density="compact"
-            variant="outlined"
-            hide-details
-            style="max-width: 260px"
-          />
+      <v-col cols="12" sm="4">
+        <v-card elevation="0" rounded="lg" class="border pa-4">
+          <div class="d-flex align-center justify-space-between">
+            <div>
+              <div class="text-caption text-medium-emphasis font-weight-medium">Active Accounts</div>
+              <div class="text-h5 font-weight-bold text-success mt-1">{{ activeCount }}</div>
+            </div>
+            <v-avatar color="success" variant="tonal" size="44" rounded="lg">
+              <v-icon icon="mdi-account-check-outline" />
+            </v-avatar>
+          </div>
+        </v-card>
+      </v-col>
+
+      <v-col cols="12" sm="4">
+        <v-card elevation="0" rounded="lg" class="border pa-4">
+          <div class="d-flex align-center justify-space-between">
+            <div>
+              <div class="text-caption text-medium-emphasis font-weight-medium">Inactive Accounts</div>
+              <div class="text-h5 font-weight-bold text-warning mt-1">{{ inactiveCount }}</div>
+            </div>
+            <v-avatar color="warning" variant="tonal" size="44" rounded="lg">
+              <v-icon icon="mdi-account-off-outline" />
+            </v-avatar>
+          </div>
+        </v-card>
+      </v-col>
+    </v-row>
+
+    <!-- Main Customers Card -->
+    <v-card elevation="0" rounded="lg" class="border">
+      <v-card-title class="d-flex flex-wrap align-center justify-space-between ga-3 pa-4 border-b">
+        <div>
+          <div class="text-h6 font-weight-bold">Customer Directory</div>
+          <div class="text-caption text-medium-emphasis">
+            Manage registered customer profiles, contact details, and account status
+          </div>
+        </div>
+        <div class="d-flex flex-wrap align-center ga-2">
           <v-btn
+            variant="outlined"
             color="primary"
-            prepend-icon="mdi-plus"
-            @click="addDialog = true"
+            prepend-icon="mdi-cart-outline"
+            to="/admin/customer-orders"
           >
+            Customer Orders
+          </v-btn>
+          <v-btn color="primary" prepend-icon="mdi-plus" @click="addDialog = true">
             Add Customer
           </v-btn>
-        </v-col>
-      </v-row>
+        </div>
+      </v-card-title>
+
+      <div class="pa-4 pb-2">
+        <v-row dense align="center">
+          <v-col cols="12" md="6">
+            <v-text-field
+              v-model="search"
+              placeholder="Search customers by name, email, or phone..."
+              prepend-inner-icon="mdi-magnify"
+              density="compact"
+              variant="outlined"
+              hide-details
+              clearable
+            />
+          </v-col>
+          <v-col cols="12" sm="6" md="3">
+            <v-select
+              v-model="statusFilter"
+              :items="['All', 'Active', 'Inactive']"
+              label="Status"
+              density="compact"
+              variant="outlined"
+              hide-details
+            />
+          </v-col>
+        </v-row>
+      </div>
 
       <CustomerTable
         :customers="filteredCustomers"
@@ -34,106 +102,99 @@
         @edit="openEditDialog"
         @delete="deleteCustomer"
       />
+    </v-card>
 
-      <AddCustomer
-        v-model="addDialog"
-        @save="addCustomer"
-      />
+    <AddCustomer v-model="addDialog" @save="addCustomer" />
 
-      <UpdateCustomer
-        v-model="editDialog"
-        :customer="selectedCustomer"
-        @update="updateCustomer"
-      />
-    </div>
-  </div>
-  
+    <UpdateCustomer
+      v-model="editDialog"
+      :customer="selectedCustomer"
+      @update="updateCustomer"
+    />
+
+    <v-snackbar v-model="snackbar.show" :color="snackbar.color" timeout="3000" location="top right">
+      {{ snackbar.message }}
+    </v-snackbar>
+  </v-container>
 </template>
 
 <script>
-import HorizantalBar from "@/components/HorizantalBar.vue";
-import mobilebar from "@/components/SideBar.vue";
+import {
+  customerStore,
+  addCustomerRecord,
+  updateCustomerRecord,
+  deleteCustomerRecord,
+} from "@/services/customerData";
 import CustomerTable from "./Components/Table.vue";
 import AddCustomer from "./Components/AddCustomer.vue";
 import UpdateCustomer from "./Components/UpdateCustomer.vue";
 
 export default {
+  name: "CustomerModuleIndex",
   components: {
-    HorizantalBar,
-    mobilebar,
     CustomerTable,
     AddCustomer,
     UpdateCustomer,
   },
   data() {
     return {
-      customers: [],
       search: "",
+      statusFilter: "All",
       loading: false,
       addDialog: false,
       editDialog: false,
       selectedCustomer: null,
+      snackbar: {
+        show: false,
+        message: "",
+        color: "success",
+      },
     };
   },
   computed: {
+    customers() {
+      return customerStore.customers;
+    },
+    activeCount() {
+      return this.customers.filter((c) => c.status === "Active").length;
+    },
+    inactiveCount() {
+      return this.customers.filter((c) => c.status !== "Active").length;
+    },
     filteredCustomers() {
-      const q = this.search.trim().toLowerCase();
-      if (!q) return this.customers;
-      return this.customers.filter(
-        (c) =>
+      const q = (this.search || "").trim().toLowerCase();
+      return this.customers.filter((c) => {
+        const matchesStatus = this.statusFilter === "All" || c.status === this.statusFilter;
+        const matchesSearch =
+          !q ||
           (c.name && c.name.toLowerCase().includes(q)) ||
           (c.email && c.email.toLowerCase().includes(q)) ||
-          (c.phone && c.phone.toLowerCase().includes(q))
-      );
+          (c.phone && c.phone.toLowerCase().includes(q));
+        return matchesStatus && matchesSearch;
+      });
     },
-  },
-  mounted() {
-    this.fetchCustomers();
   },
   methods: {
-    async fetchCustomers() {
-      this.loading = true;
-      try {
-        this.customers = [
-          {
-            id: 1,
-            name: "Kirana Sankalpa",
-            email: "kiranasankalpa@gmail.com",
-            phone: "+94 77 123 4567",
-            status: "Active",
-          },
-          {
-            id: 2,
-            name: "Kamala Silva",
-            email: "kamala@example.com",
-            phone: "+94 71 987 6543",
-            status: "Active",
-          },
-        ];
-      } finally {
-        this.loading = false;
-      }
+    showNotice(message, color = "success") {
+      this.snackbar = { show: true, message, color };
     },
     addCustomer(newCustomer) {
-      this.customers.push({
-        ...newCustomer,
-        id: Date.now(),
-      });
+      addCustomerRecord(newCustomer);
       this.addDialog = false;
+      this.showNotice(`Customer "${newCustomer.name}" added successfully.`);
     },
     openEditDialog(customer) {
       this.selectedCustomer = { ...customer };
       this.editDialog = true;
     },
     updateCustomer(updated) {
-      const idx = this.customers.findIndex((c) => c.id === updated.id);
-      if (idx !== -1) {
-        this.customers.splice(idx, 1, { ...updated });
-      }
+      updateCustomerRecord(updated);
       this.editDialog = false;
+      this.showNotice(`Customer "${updated.name}" updated successfully.`);
     },
     deleteCustomer(id) {
-      this.customers = this.customers.filter((c) => c.id !== id);
+      deleteCustomerRecord(id);
+      this.showNotice("Customer removed.", "info");
     },
   },
 };

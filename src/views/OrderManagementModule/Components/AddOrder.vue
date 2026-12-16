@@ -13,6 +13,21 @@
 
       <v-form ref="form" v-model="valid" @submit.prevent="submitForm">
         <v-card-text class="pa-4">
+          <!-- Quick Existing Customer Selector (Linked to Customer Directory) -->
+          <v-select
+            v-model="selectedCustomerId"
+            :items="customers"
+            item-title="name"
+            item-value="id"
+            label="Quick-Fill from Registered Customers (Optional)"
+            prepend-inner-icon="mdi-account-search-outline"
+            variant="outlined"
+            density="compact"
+            clearable
+            class="mb-3"
+            @update:model-value="onSelectCustomer"
+          />
+
           <v-row dense>
             <v-col cols="12" sm="4">
               <v-text-field
@@ -165,6 +180,7 @@
 
 <script>
 import { calculateOrderSubtotal } from "@/services/orderData";
+import { customerStore } from "@/services/customerData";
 
 export default {
   name: "AddOrder",
@@ -182,6 +198,7 @@ export default {
   data() {
     return {
       valid: false,
+      selectedCustomerId: null,
       form: {
         customerName: "",
         customerPhone: "",
@@ -200,6 +217,9 @@ export default {
     };
   },
   computed: {
+    customers() {
+      return customerStore.customers.filter((c) => c.status === "Active");
+    },
     subtotal() {
       return calculateOrderSubtotal(this.form.items);
     },
@@ -208,6 +228,14 @@ export default {
     },
   },
   methods: {
+    onSelectCustomer(customerId) {
+      const found = customerStore.customers.find((c) => c.id === customerId);
+      if (found) {
+        this.form.customerName = found.name;
+        this.form.customerPhone = found.phone;
+        this.form.customerEmail = found.email;
+      }
+    },
     formatCurrency(val) {
       return Number(val || 0).toLocaleString("en-LK", {
         minimumFractionDigits: 2,

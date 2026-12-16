@@ -30,6 +30,11 @@ const router = createRouter({
     ...Promotions,
     ...Reports,
     ...Users,
+    // Catch-all 404 fallback so invalid URLs never render a blank screen
+    {
+      path: "/:pathMatch(.*)*",
+      redirect: "/admin/dashboard",
+    },
   ],
 });
 
