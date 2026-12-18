@@ -5,12 +5,19 @@
     @update:model-value="$emit('update:modelValue', $event)"
   >
     <v-card>
-      <v-card-title>Add Customer</v-card-title>
-      <v-card-text>
+      <v-card-title class="pt-5 px-6">Add Customer</v-card-title>
+      <v-card-text class="px-6">
         <v-form ref="formRef" @submit.prevent="submit">
           <v-text-field
             v-model="form.name"
-            label="Full Name"
+            label="Customer / Company Name"
+            :rules="[rules.required]"
+            variant="outlined"
+            class="mb-3"
+          />
+          <v-text-field
+            v-model="form.city"
+            label="City"
             :rules="[rules.required]"
             variant="outlined"
             class="mb-3"
@@ -33,35 +40,32 @@
           <v-select
             v-model="form.status"
             label="Status"
-            :items="['Active', 'Inactive']"
+            :items="['Active', 'On hold', 'Inactive']"
             variant="outlined"
           />
         </v-form>
       </v-card-text>
-      <v-card-actions class="justify-end">
+      <v-card-actions class="justify-end px-6 pb-5">
         <v-btn variant="text" @click="$emit('update:modelValue', false)">
           Cancel
         </v-btn>
-        <v-btn color="primary" @click="submit">Save</v-btn>
+        <v-btn class="tc-btn-primary px-4" @click="submit">Save</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
 </template>
-<!-- sample -->
 
 <script>
 export default {
   props: {
-    modelValue: {
-      type: Boolean,
-      default: false,
-    },
+    modelValue: { type: Boolean, default: false },
   },
   emits: ["update:modelValue", "save"],
   data() {
     return {
       form: {
         name: "",
+        city: "Colombo",
         email: "",
         phone: "",
         status: "Active",
@@ -79,6 +83,7 @@ export default {
       this.$emit("save", { ...this.form });
       this.form = {
         name: "",
+        city: "Colombo",
         email: "",
         phone: "",
         status: "Active",

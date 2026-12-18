@@ -1,3 +1,4 @@
+// Route registration 
 export default [
   {
     path: "/admin/customers",
@@ -5,4 +6,3 @@ export default [
     component: () => import("@/views/CustomerModule/index.vue"),
   },
 ];
-//  sample

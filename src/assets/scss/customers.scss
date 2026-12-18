@@ -1,10 +1,188 @@
+// SaaS layout
+$tc-canvas: #f5f7fa;
+$tc-surface: #ffffff;
+$tc-surface-subtle: #f8fafc;
+$tc-border: #e5e7eb;
+$tc-text-primary: #0f172a;
+$tc-text-secondary: #64748b;
+$tc-text-muted: #94a3b8;
+$tc-blue: #1677e6;
+$tc-blue-hover: #1262bf;
+$tc-red: #dc2626;
 
 .customer-module {
   min-height: 100vh;
+  background-color: $tc-canvas;
+  color: $tc-text-primary;
 }
+
 
 .customer-content {
   width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 20px 24px 36px;
 }
 
-// sample
+.tc-page-title {
+  color: $tc-text-primary;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.tc-page-subtitle {
+  color: $tc-text-secondary;
+  font-size: 0.875rem;
+}
+
+.tc-btn-primary {
+  background-color: $tc-blue !important;
+  color: #ffffff !important;
+  border-radius: 10px !important;
+  text-transform: none !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  box-shadow: 0 2px 6px rgba(22, 119, 230, 0.22) !important;
+
+  &:hover {
+    background-color: $tc-blue-hover !important;
+  }
+}
+
+.tc-kpi-card {
+  background: $tc-surface !important;
+  border: 1px solid $tc-border !important;
+  border-radius: 16px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+  padding: 18px 20px;
+  height: 100%;
+
+  .tc-kpi-label {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: $tc-text-secondary;
+    margin-bottom: 8px;
+  }
+
+  .tc-kpi-value-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .tc-kpi-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: $tc-text-primary;
+    letter-spacing: -0.02em;
+  }
+
+  .tc-kpi-delta {
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+
+    &--positive {
+      color: #16a34a;
+    }
+
+    &--neutral {
+      color: $tc-text-secondary;
+    }
+  }
+}
+
+.tc-table-card {
+  background: $tc-surface !important;
+  border: 1px solid $tc-border !important;
+  border-radius: 18px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+  padding: 18px;
+}
+
+.tc-toolbar-btn {
+  border-radius: 10px !important;
+  border-color: $tc-border !important;
+  color: $tc-text-primary !important;
+  text-transform: none !important;
+  font-weight: 500 !important;
+}
+
+.tc-data-table {
+  background: transparent !important;
+
+  :deep(thead th) {
+    background-color: $tc-surface-subtle !important;
+    color: $tc-text-secondary !important;
+    font-size: 0.75rem !important;
+    font-weight: 600 !important;
+    border-bottom: 1px solid $tc-border !important;
+    white-space: nowrap;
+  }
+
+  :deep(tbody tr) {
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background-color: #f8fafc !important;
+    }
+  }
+
+  :deep(tbody td) {
+    border-bottom: 1px solid #f1f5f9 !important;
+    padding-top: 14px !important;
+    padding-bottom: 14px !important;
+    vertical-align: middle;
+  }
+}
+
+.tc-customer-name {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: $tc-text-primary;
+  line-height: 1.25;
+}
+
+.tc-customer-meta {
+  font-size: 0.72rem;
+  color: $tc-text-muted;
+  margin-top: 2px;
+}
+
+.tc-action-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+
+  .tc-action-btn {
+    background: none;
+    border: none;
+    padding: 0 2px;
+    cursor: pointer;
+    font: inherit;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &--blue {
+      color: $tc-blue !important;
+    }
+
+    &--red {
+      color: $tc-red !important;
+    }
+  }
+}
+
+
+.v-overlay__content .v-card {
+  background-color: $tc-surface;
+  color: $tc-text-primary;
+  border-radius: 16px;
+  border: 1px solid $tc-border;
+}
